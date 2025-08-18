@@ -18,7 +18,7 @@
 #include <GL/wglew.h>
 
 #include <minizip-ng/mz.h>
-#include <minizip-ng/mz_compat.h>
+#include <minizip-ng/unzip.h>
 
 // C RunTime Header Files
 #include <malloc.h>

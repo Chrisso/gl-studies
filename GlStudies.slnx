@@ -1,0 +1,22 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="readme.md" />
+    <File Path="vcpkg.json" />
+  </Folder>
+  <Project Path="Earth/Earth.vcxproj" Id="374d756e-2003-4023-81ff-9fe80b0bded4">
+    <BuildDependency Project="Utils/Utils.vcxproj" />
+  </Project>
+  <Project Path="NuklearGl/NuklearGl.vcxproj" Id="b23bf2b2-fe6a-4c25-b068-293234737011">
+    <BuildDependency Project="Utils/Utils.vcxproj" />
+  </Project>
+  <Project Path="Q3View/Q3View.vcxproj" Id="8698aa40-f079-4913-b145-d610918cd208">
+    <BuildDependency Project="Utils/Utils.vcxproj" />
+  </Project>
+  <Project Path="TemplateGlExt/TemplateGlExt.vcxproj" Id="d3a4f7ac-0057-4dc4-baf2-9bb6eabd31c3">
+    <BuildDependency Project="Utils/Utils.vcxproj" />
+  </Project>
+  <Project Path="Utils/Utils.vcxproj" Id="cec7680a-512f-4bcd-8dfe-b3df979c6d0a" />
+</Solution>

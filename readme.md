@@ -6,6 +6,7 @@
 
 Dependencies (install with `vcpkg.exe install --triplet x64-windows-static`):
 
+* [libcurl](https://curl.se/libcurl/)
 * [Freetype](https://www.freetype.org/)
 * [GLEW](https://github.com/nigels-com/glew/)
 * [GLM](https://github.com/g-truc/glm/)

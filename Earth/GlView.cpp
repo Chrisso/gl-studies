@@ -6,7 +6,7 @@
 #include <curl/curl.h>
 
 #include <stb_image.h>
-#include <stb_image_resize.h>
+#include <stb_image_resize2.h>
 
 #include "Scene.h"
 #include "Background.h"
@@ -115,7 +115,7 @@ namespace detail
 			if (pSourceData)
 			{
 				GLubyte *pDestData = new GLubyte[2048 * 1024 * 4];
-				if (stbir_resize_uint8(pSourceData, w, h, 0, pDestData, 2048, 1024, 0, 4) == 1)
+				if (stbir_resize_uint8_linear(pSourceData, w, h, 0, pDestData, 2048, 1024, 0, STBIR_RGBA))
 				{
 					CTexture::Store(szKtx, pDestData, 2048, 1024);
 					ATLTRACE(_T("Texture resized and exported to %s\n"), szKtx);
