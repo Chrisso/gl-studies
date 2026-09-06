@@ -1,10 +1,8 @@
 {
   "$build": "vcpkg.exe install --triplet x64-windows-static",
-  "$init": "vcpkg x-update-baseline --add-initial-baseline",
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "glstudies",
   "version": "1.0.0",
-  "builtin-baseline": "3e5b8de5f6ebe844bee9d9eba0aed35c652e3c9c",
   "dependencies": [
     "curl",
     "freetype",

@@ -116,7 +116,7 @@ bool CScene::Create()
 	m_nkConvertConfig.vertex_layout = g_vertex_layout;
 	m_nkConvertConfig.vertex_size = sizeof(nk_vertex_t);
 	m_nkConvertConfig.vertex_alignment = NK_ALIGNOF(nk_vertex_t);
-	m_nkConvertConfig.null = m_nkNull;
+	m_nkConvertConfig.tex_null = m_nkNull;
 	m_nkConvertConfig.circle_segment_count = 22;
 	m_nkConvertConfig.curve_segment_count = 22;
 	m_nkConvertConfig.arc_segment_count = 22;
