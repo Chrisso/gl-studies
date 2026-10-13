@@ -437,7 +437,7 @@ bool Q3Model::ParseAnimationScript(const std::string& name, unzFile source)
 		}
 	}
 
-	ATLTRACE(_T("Loaded %d animations."), animations.size());
+	ATLTRACE(_T("Loaded %d animations.\n"), animations.size());
 	ATLENSURE(animations.size() == Q3_NUM_ANIMATIONS);
 
 	int counter = 0;
