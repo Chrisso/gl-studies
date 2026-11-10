@@ -91,7 +91,8 @@ private:
 	std::unique_ptr<MD3Mesh> m_pHead;
 	std::vector<MD3AnimationInfo> m_Animations;
 	glm::mat4 m_matProjection;
-	glm::mat4 m_matModelView;
+	glm::mat4 m_matView;
+	glm::mat4 m_matModel;
 
 	std::map<std::string, std::string> m_mapTextureIds;
 	std::map<std::string, CTexture*> m_mapTextures;

@@ -2,15 +2,30 @@
 #version 400
 
 uniform mat4 projection;
-uniform mat4 modelview;
+uniform mat4 view;
+uniform mat4 model;
 
-layout (location=0) in vec3 vertex;
-layout (location=1) in vec2 texcoord;
+uniform vec3 light = vec3(-50.0, 100.0, 75.0);
+uniform vec3 eye = vec3(0.0, 0.0, 75.0);
 
-out vec2 fragUV;
+layout (location=0) in vec3 position;
+layout (location=1) in vec3 normal;
+layout (location=2) in vec2 texcoord;
+
+out vec3 vs_N;
+out vec3 vs_L;
+out vec3 vs_V;
+
+out vec2 vs_TexCoord;
 
 void main()
 {
-	fragUV = vec2(texcoord.x, texcoord.y);
-	gl_Position = (projection * modelview) * vec4(vertex, 1.0); 
+	vec4 P = model * vec4(position, 1.0);
+
+	vs_N = mat3(model) * normal; // normal in world space
+	vs_L = light - P.xyz; // light in world space
+	vs_V = eye - P.xyz; // view vector in world space
+
+	vs_TexCoord = texcoord;
+	gl_Position = projection * view * P;
 }

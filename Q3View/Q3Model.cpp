@@ -90,7 +90,7 @@ MD3MeshGeometry::MD3MeshGeometry(void* meta, unsigned char* data)
 	ATLASSERT(m_nVertexBuffer != 0);
 
 	glBindBuffer(GL_ARRAY_BUFFER, m_nVertexBuffer);
-	glBufferData(GL_ARRAY_BUFFER, (size_t)m_nVertices * m_nFrames * 3 * sizeof(GLfloat), nullptr, GL_STATIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, (size_t)m_nVertices * m_nFrames * 6 * sizeof(GLfloat), nullptr, GL_STATIC_DRAW);
 
 	GLshort* pRaw = reinterpret_cast<GLshort*>(data + pHeader->nVertexOffset);
 	float *pVertices = reinterpret_cast<float*>(glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY));
@@ -98,28 +98,31 @@ MD3MeshGeometry::MD3MeshGeometry(void* meta, unsigned char* data)
 		for (int vert = 0; vert < m_nVertices; vert++)
 		{
 			int base_in = (frame * m_nVertices * 4) + (vert * 4);
-			int base_out = (frame * m_nVertices * 3) + (vert * 3);
-			pVertices[base_out + 0] = pRaw[base_in + 0] / 64.0f;
-			pVertices[base_out + 1] = pRaw[base_in + 1] / 64.0f;
-			pVertices[base_out + 2] = pRaw[base_in + 2] / 64.0f;
+			int base_out = (frame * m_nVertices * 6) + (vert * 6);
+			pVertices[base_out + 0] = pRaw[base_in + 0] / 64.0f; // px
+			pVertices[base_out + 1] = pRaw[base_in + 1] / 64.0f; // py
+			pVertices[base_out + 2] = pRaw[base_in + 2] / 64.0f; // pz
 
 			// pRaw[base_in + 3] contains normal encoded in spherical coordinates
 			// see https://github.com/id-Software/Quake-III-Arena/blob/master/q3map/misc_model.c#L293
-			/*
+
 			float lat = static_cast<float>((pRaw[base_in + 3] >> 8) & 0xFF);
 			float lng = static_cast<float>(pRaw[base_in + 3] & 0xFF);
 
 			lat *= glm::pi<float>() / 128.0f;
 			lng *= glm::pi<float>() / 128.0f;
 
-			float nx = std::cos(lat) * std::sin(lng);
-			float ny = std::sin(lat) * std::sin(lng);
-			float nz = std::cos(lng);*/
+			pVertices[base_out + 3] = std::cos(lat) * std::sin(lng); // nx
+			pVertices[base_out + 4] = std::sin(lat) * std::sin(lng); // ny
+			pVertices[base_out + 5] = std::cos(lng); // nz
 		}
 	glUnmapBuffer(GL_ARRAY_BUFFER);
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
-	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), 0);
+	glEnableVertexAttribArray(0); // position
+
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), reinterpret_cast<void*>(3 * sizeof(float)));
+	glEnableVertexAttribArray(1); // normal
 
 	if (pHeader->nTextures)
 	{
@@ -137,8 +140,8 @@ MD3MeshGeometry::MD3MeshGeometry(void* meta, unsigned char* data)
 			glBufferSubData(GL_ARRAY_BUFFER, frameSize * i, frameSize, data + pHeader->nTexCoordOffset);
 		}
 
-		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, 0);
-		glEnableVertexAttribArray(1);
+		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 0, 0);
+		glEnableVertexAttribArray(2); // texture
 	}
 
 	glGenBuffers(1, &m_nIndexBuffer);
@@ -205,7 +208,7 @@ MD3Mesh::MD3Mesh(const std::string& name, unzFile source) : m_sName(name)
 
 		std::vector<unsigned char> mem(fi.uncompressed_size);
 		ATLENSURE(unzOpenCurrentFile(source) == UNZ_OK);
-		ATLENSURE(unzReadCurrentFile(source, mem.data(), fi.uncompressed_size) == fi.uncompressed_size);
+		ATLENSURE(unzReadCurrentFile(source, mem.data(), static_cast<int>(fi.uncompressed_size)) == static_cast<int>(fi.uncompressed_size));
 		ATLENSURE(unzCloseCurrentFile(source) == UNZ_OK);
 
 		Detail::MD3HEADER* pHeader = reinterpret_cast<Detail::MD3HEADER*>(mem.data());
@@ -308,7 +311,8 @@ void MD3Mesh::Animate(const MD3AnimationInfo& info)
 
 Q3Model::Q3Model(LPCTSTR szFile)
 	: m_Animations(Q3_NUM_ANIMATIONS),
-	  m_matModelView(1.0f),
+	  m_matModel(1.0),
+	  m_matView(1.0f),
 	  m_matProjection(1.0f)
 {
 	USES_CONVERSION;
@@ -418,7 +422,7 @@ bool Q3Model::ParseAnimationScript(const std::string& name, unzFile source)
 
 	std::vector<char> mem(fi.uncompressed_size);
 	ATLENSURE(unzOpenCurrentFile(source) == UNZ_OK);
-	ATLENSURE(unzReadCurrentFile(source, mem.data(), fi.uncompressed_size) == fi.uncompressed_size);
+	ATLENSURE(unzReadCurrentFile(source, mem.data(), static_cast<int>(fi.uncompressed_size)) == static_cast<int>(fi.uncompressed_size));
 	ATLENSURE(unzCloseCurrentFile(source) == UNZ_OK);
 
 	std::string line;
@@ -473,7 +477,7 @@ bool Q3Model::ParseSkinFile(const std::string& id, const std::string& name, unzF
 
 	std::vector<char> mem(fi.uncompressed_size);
 	ATLENSURE(unzOpenCurrentFile(source) == UNZ_OK);
-	ATLENSURE(unzReadCurrentFile(source, mem.data(), fi.uncompressed_size) == fi.uncompressed_size);
+	ATLENSURE(unzReadCurrentFile(source, mem.data(), static_cast<int>(fi.uncompressed_size)) == static_cast<int>(fi.uncompressed_size));
 	ATLENSURE(unzCloseCurrentFile(source) == UNZ_OK);
 
 	std::string line;
@@ -515,7 +519,7 @@ void Q3Model::LoadTextures(unzFile source)
 
 				std::vector<unsigned char> mem(fi.uncompressed_size);
 				ATLENSURE(unzOpenCurrentFile(source) == UNZ_OK);
-				ATLENSURE(unzReadCurrentFile(source, mem.data(), fi.uncompressed_size) == fi.uncompressed_size);
+				ATLENSURE(unzReadCurrentFile(source, mem.data(), static_cast<int>(fi.uncompressed_size)) == static_cast<int>(fi.uncompressed_size));
 				ATLENSURE(unzCloseCurrentFile(source) == UNZ_OK);
 
 				pTexture->Load(mem.data(), fi.uncompressed_size, true);
@@ -577,14 +581,14 @@ void Q3Model::Render(float time)
 		m_bWireframe ? 1 : 0
 	);
 
-	m_matModelView = glm::rotate(
-		m_matModelView,
+	m_matModel = glm::rotate(
+		m_matModel,
 		glm::radians(-time / 50.0f),
 		glm::vec3(0.0f, 1.0f, 0.0f)
 	);
 
 	glm::mat4 transform = glm::rotate(
-		m_matModelView,
+		m_matModel,
 		glm::radians(-90.0f),
 		glm::vec3(1.0f, 0.0f, 0.0f)
 	);
@@ -595,7 +599,12 @@ void Q3Model::Render(float time)
 	);
 
 	glUniformMatrix4fv(
-		glGetUniformLocation(m_Shader, "modelview"),
+		glGetUniformLocation(m_Shader, "view"),
+		1, GL_FALSE, glm::value_ptr(m_matView)
+	);
+
+	glUniformMatrix4fv(
+		glGetUniformLocation(m_Shader, "model"),
 		1, GL_FALSE, glm::value_ptr(transform)
 	);
 
@@ -606,7 +615,7 @@ void Q3Model::Render(float time)
 
 		transform = transform * m_pLower->Transform("tag_torso");
 		glUniformMatrix4fv(
-			glGetUniformLocation(m_Shader, "modelview"),
+			glGetUniformLocation(m_Shader, "model"),
 			1, GL_FALSE, glm::value_ptr(transform)
 		);
 	}
@@ -618,7 +627,7 @@ void Q3Model::Render(float time)
 
 		transform = transform * m_pUpper->Transform("tag_head");
 		glUniformMatrix4fv(
-			glGetUniformLocation(m_Shader, "modelview"),
+			glGetUniformLocation(m_Shader, "model"),
 			1, GL_FALSE, glm::value_ptr(transform)
 		);
 	}
@@ -645,7 +654,7 @@ void Q3Model::Resize(int width, int height)
 		(float)width / (float)height,
 		1.0f, 100.0f);
 
-	m_matModelView = glm::lookAt(
+	m_matView = glm::lookAt(
 		glm::vec3(0.0f, 0.0f, 75.0f),
 		glm::vec3(0.0f, 5.0f, 0.0f),
 		glm::vec3(0.0f, 1.0f, 0.0f)
