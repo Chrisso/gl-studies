@@ -228,7 +228,7 @@ bool CShaderProgram::Load(LPCTSTR szFile, bool bDeleteOnError)
 				GLint nStatus = GL_FALSE;
 				m_nShaderProgram = glCreateProgram();
 
-				glProgramBinary(m_nShaderProgram, nFormat, pData.data(), (GLsizei)pData.size());			
+				glProgramBinary(m_nShaderProgram, nFormat, pData.data(), (GLsizei)pData.size());
 				glGetProgramiv(m_nShaderProgram, GL_LINK_STATUS, &nStatus);
 				if (nStatus == GL_FALSE)
 				{

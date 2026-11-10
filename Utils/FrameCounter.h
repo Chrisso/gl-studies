@@ -34,7 +34,7 @@ public:
 
 		__int64 diff = nPerfCurrent.QuadPart - m_nPerfLatest.QuadPart;
 		m_nPerfLatest.QuadPart = nPerfCurrent.QuadPart;
-		
+
 		m_nFrames += 1;
 		m_nFramesTime += diff;
 

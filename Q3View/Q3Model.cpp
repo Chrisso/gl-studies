@@ -102,7 +102,7 @@ MD3MeshGeometry::MD3MeshGeometry(void* meta, unsigned char* data)
 			pVertices[base_out + 0] = pRaw[base_in + 0] / 64.0f;
 			pVertices[base_out + 1] = pRaw[base_in + 1] / 64.0f;
 			pVertices[base_out + 2] = pRaw[base_in + 2] / 64.0f;
-			
+
 			// pRaw[base_in + 3] contains normal encoded in spherical coordinates
 			// see https://github.com/id-Software/Quake-III-Arena/blob/master/q3map/misc_model.c#L293
 			/*
@@ -140,7 +140,7 @@ MD3MeshGeometry::MD3MeshGeometry(void* meta, unsigned char* data)
 		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, 0);
 		glEnableVertexAttribArray(1);
 	}
-	
+
 	glGenBuffers(1, &m_nIndexBuffer);
 	ATLASSERT(m_nIndexBuffer != 0);
 
@@ -307,7 +307,7 @@ void MD3Mesh::Animate(const MD3AnimationInfo& info)
 ///////////////////////////////////////////////////////////////////////////////
 
 Q3Model::Q3Model(LPCTSTR szFile)
-	: m_Animations(Q3_NUM_ANIMATIONS), 
+	: m_Animations(Q3_NUM_ANIMATIONS),
 	  m_matModelView(1.0f),
 	  m_matProjection(1.0f)
 {
@@ -412,7 +412,7 @@ bool Q3Model::ParseAnimationScript(const std::string& name, unzFile source)
 		ATLTRACE(_T("File not found: \"%s\".\n"), (LPCTSTR)CA2CT(name.c_str()));
 		return false;
 	}
-	
+
 	ATLTRACE(_T("Loading \"%s\"...\n"), (LPCTSTR)CA2CT(name.c_str()));
 	ATLENSURE(unzGetCurrentFileInfo(source, &fi, nullptr, 0, nullptr, 0, nullptr, 0) == UNZ_OK);
 
@@ -449,7 +449,7 @@ bool Q3Model::ParseAnimationScript(const std::string& name, unzFile source)
 		m_Animations[counter].m_nFramesPerSecond = anim->nFramesPerSec;
 		counter++;
 	}
-	
+
 	int skip_torso = m_Animations[LEGS_WALKCR].m_nStart - m_Animations[TORSO_GESTURE].m_nStart;
 	for (int i = LEGS_WALKCR; i < Q3_NUM_ANIMATIONS; i++)
 		m_Animations[i].m_nStart -= skip_torso;
@@ -482,10 +482,10 @@ bool Q3Model::ParseSkinFile(const std::string& id, const std::string& name, unzF
 
 	while (std::getline(stream, line))
 	{
-		line.erase(std::find_if(line.rbegin(), line.rend(), [](int ch) { 
+		line.erase(std::find_if(line.rbegin(), line.rend(), [](int ch) {
 			return !std::isspace(ch);
 		}).base(), line.end());
-		
+
 		size_t sep = line.find(',');
 		if (sep != std::string::npos && sep < line.length() - 1)
 		{
@@ -507,7 +507,7 @@ void Q3Model::LoadTextures(unzFile source)
 		if (m_mapTextures.find(iter->second) == m_mapTextures.end())
 		{
 			CTexture* pTexture = new CTexture();
-			
+
 			if (unzLocateFile(source, iter->second.c_str(), 2) == UNZ_OK)
 			{
 				ATLTRACE(_T("Loading texture \"%s\"...\n"), (LPCTSTR)CA2CT(iter->second.c_str()));

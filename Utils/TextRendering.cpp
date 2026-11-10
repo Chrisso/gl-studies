@@ -80,7 +80,7 @@ bool CTextureFont::Create(HINSTANCE hInst, LPCTSTR szResType, int nResId, int nS
 	FT_Set_Pixel_Sizes(pFace, 0, m_nTextHeight);
 
 	GLfloat fNorm = 1.0f / m_nWidth;
-						
+
 	for (int x = 0; x < 16; x++)
 		for (int y = 0; y < 16; y++)
 		{

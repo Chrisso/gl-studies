@@ -192,7 +192,7 @@ bool CTexture::LoadKTX(LPCTSTR szFileName, bool bHiqual)
 		ATLTRACE(_T("KTX file not opened: %s\n"), szFileName);
 		return false;
 	}
-	
+
 	DWORD dwBytesRead;
 
 	uint8_t magic_ref[12] = {

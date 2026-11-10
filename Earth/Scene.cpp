@@ -338,7 +338,6 @@ bool CParticles::Create()
 		vertices.push_back(0.0f);
 		vertices.push_back((float)(1.01 * cos(phi)));
 		vertices.push_back((float)(1.01 * sin(phi)));
-		
 	}
 
 	// another helper
@@ -349,7 +348,7 @@ bool CParticles::Create()
 		vertices.push_back((float)(1.01 * sin(phi)));
 		vertices.push_back(0.0f);
 	}*/
-	
+
 	m_numVertices = (GLsizei)vertices.size() / 3;
 	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 3 * m_numVertices, NULL, GL_STATIC_DRAW);
 	float* pGeometry = reinterpret_cast<float*>(glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY));

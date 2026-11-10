@@ -55,7 +55,7 @@ public:
 	MD3MeshGeometry(void *meta, unsigned char* data);
 	virtual ~MD3MeshGeometry();
 	virtual void Render(float time);
-	
+
 	int GetCurrentFrame() const { return m_nCurrentFrame; }
 	void SetCurrentFrame(int frame) { m_nCurrentFrame = frame; }
 };

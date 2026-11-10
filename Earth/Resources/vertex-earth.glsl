@@ -11,5 +11,5 @@ out vec2 fragUV;
 void main()
 {
 	fragUV = texCoord;
-	gl_Position = transformation * vec4(position, 1.0); 
+	gl_Position = transformation * vec4(position, 1.0);
 }
