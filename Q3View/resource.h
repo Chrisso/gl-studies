@@ -9,6 +9,8 @@
 #define IDS_ERR_OPENGL                  131
 #define IDR_GLSL_FRAGMENT_SHADER        132
 #define IDR_GLSL_VERTEX_SHADER          133
+#define IDR_GLSL_GROUND_FRAG_SHADER     134
+#define IDR_GLSL_GROUND_VERT_SHADER     135
 #define ID_BOTH_DEATH1                  32771
 #define ID_BOTH_DEAD1                   32772
 #define ID_BOTH_DEATH2                  32773
@@ -41,7 +43,7 @@
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                     1
-#define _APS_NEXT_RESOURCE_VALUE        134
+#define _APS_NEXT_RESOURCE_VALUE        136
 #define _APS_NEXT_COMMAND_VALUE         32797
 #define _APS_NEXT_CONTROL_VALUE         1000
 #define _APS_NEXT_SYMED_VALUE           102

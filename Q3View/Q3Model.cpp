@@ -3,8 +3,8 @@
 #include <sstream>
 #include <algorithm>
 #include <glm/gtc/type_ptr.hpp>
-// #include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+
 #include "Q3Model.h"
 #include "Resource.h"
 
@@ -33,8 +33,8 @@ namespace Detail
 	{
 		float fMins[3];
 		float fMaxs[3];
-		float fPos[3];
-		float fScale;
+		float fLocalOrigin[3];
+		float fRadius;
 		char  szName[16];
 	};
 
@@ -216,9 +216,17 @@ MD3Mesh::MD3Mesh(const std::string& name, unzFile source) : m_sName(name)
 		ATLENSURE(pHeader->nFrameOffset == sizeof(Detail::MD3HEADER));
 		ATLENSURE(pHeader->nFileSize == fi.uncompressed_size);
 
+		m_BoundingBoxMins.reserve(pHeader->nFrames);
+		m_BoundingBoxMaxs.reserve(pHeader->nFrames);
+
 		size_t offset = sizeof(Detail::MD3HEADER);
 		for (int i = 0; i < pHeader->nFrames; i++)
+		{
+			Detail::MD3FRAME* pFrame = reinterpret_cast<Detail::MD3FRAME*>(&mem[offset]);
+			m_BoundingBoxMins.emplace_back(pFrame->fMins[0], pFrame->fMins[1], pFrame->fMins[2]);
+			m_BoundingBoxMaxs.emplace_back(pFrame->fMaxs[0], pFrame->fMaxs[1], pFrame->fMaxs[2]);
 			offset += sizeof(Detail::MD3FRAME);
+		}
 
 		ATLENSURE(offset == pHeader->nTagOffset);
 
@@ -309,11 +317,7 @@ void MD3Mesh::Animate(const MD3AnimationInfo& info)
 // Q3Model
 ///////////////////////////////////////////////////////////////////////////////
 
-Q3Model::Q3Model(LPCTSTR szFile)
-	: m_Animations(Q3_NUM_ANIMATIONS),
-	  m_matModel(1.0),
-	  m_matView(1.0f),
-	  m_matProjection(1.0f)
+Q3Model::Q3Model(LPCTSTR szFile) : m_Animations(Q3_NUM_ANIMATIONS)
 {
 	USES_CONVERSION;
 	ATLTRACE(_T("Try loading model from \"%s\"...\n"), szFile);
@@ -569,7 +573,20 @@ void Q3Model::SetAnimation(int id)
 	}
 }
 
-void Q3Model::Render(float time)
+glm::vec3 Q3Model::GetBoundingBoxMin() const
+{
+	glm::vec3 result(1000.0f, 1000.0f, 1000.0f);
+
+	MD3AnimationInfo ai = m_Animations[LEGS_IDLE];
+	for (int i = 0; i < ai.m_nLength; i++)
+	{
+		result = glm::min(result, m_pLower->GetBoundingBoxMin(ai.m_nStart + i));
+	}
+
+	return result;
+}
+
+void Q3Model::Render(float time, const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model)
 {
 	glUseProgram(m_Shader);
 
@@ -581,26 +598,20 @@ void Q3Model::Render(float time)
 		m_bWireframe ? 1 : 0
 	);
 
-	m_matModel = glm::rotate(
-		m_matModel,
-		glm::radians(-time / 50.0f),
-		glm::vec3(0.0f, 1.0f, 0.0f)
-	);
-
 	glm::mat4 transform = glm::rotate(
-		m_matModel,
+		model,
 		glm::radians(-90.0f),
 		glm::vec3(1.0f, 0.0f, 0.0f)
 	);
 
 	glUniformMatrix4fv(
 		glGetUniformLocation(m_Shader, "projection"),
-		1, GL_FALSE, glm::value_ptr(m_matProjection)
+		1, GL_FALSE, glm::value_ptr(projection)
 	);
 
 	glUniformMatrix4fv(
 		glGetUniformLocation(m_Shader, "view"),
-		1, GL_FALSE, glm::value_ptr(m_matView)
+		1, GL_FALSE, glm::value_ptr(view)
 	);
 
 	glUniformMatrix4fv(
@@ -643,20 +654,4 @@ void Q3Model::Render(float time)
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glUseProgram(0);
-}
-
-void Q3Model::Resize(int width, int height)
-{
-	if (height == 0) height = 1; // avoid division by zero
-
-	m_matProjection = glm::perspective(
-		glm::radians(60.0f),
-		(float)width / (float)height,
-		1.0f, 100.0f);
-
-	m_matView = glm::lookAt(
-		glm::vec3(0.0f, 0.0f, 75.0f),
-		glm::vec3(0.0f, 5.0f, 0.0f),
-		glm::vec3(0.0f, 1.0f, 0.0f)
-	);
 }

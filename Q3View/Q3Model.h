@@ -65,6 +65,8 @@ class MD3Mesh : public CSceneGraphNode
 private:
 	std::string m_sName;
 	std::vector<MD3Tag> m_Tags;
+	std::vector<glm::vec3> m_BoundingBoxMins;
+	std::vector<glm::vec3> m_BoundingBoxMaxs;
 	int m_nTags = 0;
 	int m_nFrames = 0;
 
@@ -78,6 +80,8 @@ public:
 	virtual void Render(float time);
 
 	glm::mat4 Transform(const std::string& name);
+	glm::vec3 GetBoundingBoxMin(size_t frame) const { return m_BoundingBoxMins[frame]; }
+	glm::vec3 GetBoundingBoxMax(size_t frame) const { return m_BoundingBoxMaxs[frame]; }
 	void Animate(const MD3AnimationInfo& info);
 };
 
@@ -90,9 +94,6 @@ private:
 	std::unique_ptr<MD3Mesh> m_pUpper;
 	std::unique_ptr<MD3Mesh> m_pHead;
 	std::vector<MD3AnimationInfo> m_Animations;
-	glm::mat4 m_matProjection;
-	glm::mat4 m_matView;
-	glm::mat4 m_matModel;
 
 	std::map<std::string, std::string> m_mapTextureIds;
 	std::map<std::string, CTexture*> m_mapTextures;
@@ -105,12 +106,12 @@ private:
 public:
 	Q3Model(LPCTSTR szFile);
 	virtual ~Q3Model();
-	virtual void Render(float time);
-	virtual void Resize(int width, int height);
+	virtual void Render(float time, const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model);
 
 	void SetAnimation(int id);
 	void SetWireframe(bool val) { m_bWireframe = val; }
 	bool GetWireframe() const { return m_bWireframe; }
+	glm::vec3 GetBoundingBoxMin() const;
 };
 
 #define Q3_NUM_ANIMATIONS 25

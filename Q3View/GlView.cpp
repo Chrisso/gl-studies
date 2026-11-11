@@ -2,11 +2,14 @@
 #include "resource.h"
 #include "GlView.h"
 
+#include <glm/gtc/type_ptr.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
 /////////////////////////////////////////////////////////////////
 // Construction/ Destruction
 /////////////////////////////////////////////////////////////////
 
-CGlView::CGlView()
+CGlView::CGlView() : m_matModel(1.0), m_matView(1.0f), m_matProjection(1.0f)
 {
 }
 
@@ -126,6 +129,18 @@ int CGlView::OnCreate(CREATESTRUCT *lpcs)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	m_pGroundShader = std::make_unique<CShaderProgram>();
+	if (!m_pGroundShader->CreateSimple(
+		_Module.GetResourceInstance(), _T("GLSL_SHADER"),
+		IDR_GLSL_GROUND_VERT_SHADER, IDR_GLSL_GROUND_FRAG_SHADER))
+	{
+		::AtlMessageBox(m_hWnd, IDS_ERR_OPENGL, IDR_MAINFRAME);
+		return -1;
+	}
+
+	glGenVertexArrays(1, &m_EmptyGroundVertexArray);
+	ATLASSERT(m_EmptyGroundVertexArray != 0);
+
 #ifdef UNICODE
 	int nArgs = 0;
 	LPWSTR* szArglist = ::CommandLineToArgvW(::GetCommandLine(), &nArgs);
@@ -149,6 +164,18 @@ void CGlView::OnDestroy()
 {
 	ATLTRACE(_T("OnDestroy\n"));
 
+	if (m_EmptyGroundVertexArray != 0)
+	{
+		glDeleteVertexArrays(1, &m_EmptyGroundVertexArray);
+		m_EmptyGroundVertexArray = 0;
+	}
+
+	if (m_pGroundShader)
+	{
+		m_pGroundShader->Destroy();
+		m_pGroundShader.reset();
+	}
+
 	if (m_pModel)
 	{
 		delete m_pModel;
@@ -171,11 +198,20 @@ void CGlView::OnDestroy()
 
 void CGlView::OnSize(UINT nType, CSize size)
 {
-	if (m_pModel)
-	{
-		glViewport(0, 0, size.cx, size.cy);
-		m_pModel->Resize(size.cx, size.cy);
-	}
+	if (size.cy == 0) size.cy = 1; // avoid division by zero
+
+	glViewport(0, 0, size.cx, size.cy);
+
+	m_matProjection = glm::perspective(
+		glm::radians(60.0f),
+		(float)size.cx / (float)size.cy,
+		1.0f, 100.0f);
+
+	m_matView = glm::lookAt(
+		glm::vec3(0.0f, 0.0f, 75.0f),
+		glm::vec3(0.0f, 5.0f, 0.0f),
+		glm::vec3(0.0f, 1.0f, 0.0f)
+	);
 
 	SetMsgHandled(FALSE);
 }
@@ -190,6 +226,7 @@ void CGlView::Load(LPCTSTR szFile)
 
 	// check load success, use "Create"
 	m_pModel = new Q3Model(szFile);
+	m_GroundOffset = m_pModel->GetBoundingBoxMin().z; // use y when pre-rotated
 
 	// recalc transformations
 	CRect rect;
@@ -218,7 +255,31 @@ void CGlView::Render(float time)
 
 	if (m_pModel)
 	{
-		m_pModel->Render(time);
+		glUseProgram(*m_pGroundShader);
+		glUniformMatrix4fv(
+			glGetUniformLocation(*m_pGroundShader, "projection"),
+			1, GL_FALSE, glm::value_ptr(m_matProjection)
+		);
+		glUniformMatrix4fv(
+			glGetUniformLocation(*m_pGroundShader, "view"),
+			1, GL_FALSE, glm::value_ptr(m_matView)
+		);
+		glUniform1f(
+			glGetUniformLocation(*m_pGroundShader, "groundOffset"),
+			m_GroundOffset
+		);
+		glBindVertexArray(m_EmptyGroundVertexArray);
+		glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+		glBindVertexArray(0);
+		glUseProgram(0);
+
+		m_matModel = glm::rotate(
+			m_matModel,
+			glm::radians(-time / 50.0f),
+			glm::vec3(0.0f, 1.0f, 0.0f)
+		);
+
+		m_pModel->Render(time, m_matProjection, m_matView, m_matModel);
 	}
 
 	::SwapBuffers(m_hDC);
