@@ -12,7 +12,9 @@ private:
 	glm::mat4 m_matProjection;
 	glm::mat4 m_matView;
 	glm::mat4 m_matModel;
+	glm::ivec2 m_vecViewport;
 
+	std::unique_ptr<CShadowMap> m_pShadowMap;
 	std::unique_ptr<CShaderProgram> m_pGroundShader;
 	GLfloat m_GroundOffset = 0.0f;
 	GLuint m_EmptyGroundVertexArray = 0;

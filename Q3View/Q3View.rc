@@ -145,6 +145,10 @@ IDR_GLSL_GROUND_VERT_SHADER GLSL_SHADER         "Resources\\ground.vert.glsl"
 
 IDR_GLSL_GROUND_FRAG_SHADER GLSL_SHADER         "Resources\\ground.frag.glsl"
 
+IDR_GLSL_DEPTH_VERT_SHADER GLSL_SHADER          "Resources\\depth.vert.glsl"
+
+IDR_GLSL_DEPTH_FRAG_SHADER GLSL_SHADER          "Resources\\depth.frag.glsl"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

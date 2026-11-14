@@ -83,5 +83,11 @@
     <None Include="Resources\ground.vert.glsl">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="Resources\depth.frag.glsl">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Resources\depth.vert.glsl">
+      <Filter>Resource Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

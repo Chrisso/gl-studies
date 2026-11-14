@@ -83,6 +83,7 @@ public:
 	glm::vec3 GetBoundingBoxMin(size_t frame) const { return m_BoundingBoxMins[frame]; }
 	glm::vec3 GetBoundingBoxMax(size_t frame) const { return m_BoundingBoxMaxs[frame]; }
 	void Animate(const MD3AnimationInfo& info);
+	void Advance(float time);
 };
 
 class Q3Model : public CSceneGraphNode
@@ -90,6 +91,8 @@ class Q3Model : public CSceneGraphNode
 private:
 	bool m_bWireframe = false;
 	CShaderProgram m_Shader;
+	CShaderProgram m_DepthShader;
+
 	std::unique_ptr<MD3Mesh> m_pLower;
 	std::unique_ptr<MD3Mesh> m_pUpper;
 	std::unique_ptr<MD3Mesh> m_pHead;
@@ -106,8 +109,11 @@ private:
 public:
 	Q3Model(LPCTSTR szFile);
 	virtual ~Q3Model();
-	virtual void Render(float time, const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model);
+	virtual void Render(float time,
+		const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model,
+		bool shadow = false);
 
+	void Advance(float time);
 	void SetAnimation(int id);
 	void SetWireframe(bool val) { m_bWireframe = val; }
 	bool GetWireframe() const { return m_bWireframe; }

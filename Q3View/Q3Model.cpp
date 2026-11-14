@@ -274,7 +274,7 @@ MD3Mesh::~MD3Mesh()
 	ATLTRACE(_T("Cleaning \"%s\".\n"), (LPCTSTR)CA2CT(m_sName.c_str()));
 }
 
-void MD3Mesh::Render(float time)
+void MD3Mesh::Advance(float time)
 {
 	m_fAnimationTime += time / 1000.0f; // ms to sec
 	while (m_fAnimationTime >= 60.0f)
@@ -283,7 +283,10 @@ void MD3Mesh::Render(float time)
 	m_nCurrentFrame = static_cast<int>(m_fAnimationTime * m_Animation.m_nFramesPerSecond);
 	m_nCurrentFrame = m_Animation.m_nLength == 0 ?
 		m_Animation.m_nStart : (m_nCurrentFrame % m_Animation.m_nLength) + m_Animation.m_nStart;
+}
 
+void MD3Mesh::Render(float time)
+{
 	ForEachChild([this](CSceneGraphNode * pNode) {
 		reinterpret_cast<MD3MeshGeometry*>(pNode)->SetCurrentFrame(m_nCurrentFrame);
 	});
@@ -399,6 +402,15 @@ Q3Model::Q3Model(LPCTSTR szFile) : m_Animations(Q3_NUM_ANIMATIONS)
 		IDR_GLSL_FRAGMENT_SHADER))
 	{
 		ATLTRACE(_T("Could not load shaders!\n"));
+	}
+
+	if (!m_DepthShader.CreateSimple(
+		_Module.GetResourceInstance(), _T("GLSL_SHADER"),
+		IDR_GLSL_DEPTH_VERT_SHADER,
+		IDR_GLSL_DEPTH_FRAG_SHADER))
+
+	{
+		ATLTRACE(_T("Could not load depth shaders!\n"));
 	}
 }
 
@@ -586,17 +598,25 @@ glm::vec3 Q3Model::GetBoundingBoxMin() const
 	return result;
 }
 
-void Q3Model::Render(float time, const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model)
+void Q3Model::Advance(float time)
 {
-	glUseProgram(m_Shader);
+	m_pHead->Advance(time);
+	m_pUpper->Advance(time);
+	m_pLower->Advance(time);
+}
+
+void Q3Model::Render(float time,
+	const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model,
+	bool shadow)
+{
+	const GLuint program = shadow ? m_DepthShader : m_Shader;
+	glUseProgram(program);
 
 	if (m_bWireframe)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); // wireframe
 
-	glUniform1i(
-		glGetUniformLocation(m_Shader, "wireframe"),
-		m_bWireframe ? 1 : 0
-	);
+	if (!shadow)
+		glUniform1i(glGetUniformLocation(program, "wireframe"), m_bWireframe ? 1 : 0);
 
 	glm::mat4 transform = glm::rotate(
 		model,
@@ -605,17 +625,17 @@ void Q3Model::Render(float time, const glm::mat4& projection, const glm::mat4& v
 	);
 
 	glUniformMatrix4fv(
-		glGetUniformLocation(m_Shader, "projection"),
+		glGetUniformLocation(program, "projection"),
 		1, GL_FALSE, glm::value_ptr(projection)
 	);
 
 	glUniformMatrix4fv(
-		glGetUniformLocation(m_Shader, "view"),
+		glGetUniformLocation(program, "view"),
 		1, GL_FALSE, glm::value_ptr(view)
 	);
 
 	glUniformMatrix4fv(
-		glGetUniformLocation(m_Shader, "model"),
+		glGetUniformLocation(program, "model"),
 		1, GL_FALSE, glm::value_ptr(transform)
 	);
 
@@ -626,7 +646,7 @@ void Q3Model::Render(float time, const glm::mat4& projection, const glm::mat4& v
 
 		transform = transform * m_pLower->Transform("tag_torso");
 		glUniformMatrix4fv(
-			glGetUniformLocation(m_Shader, "model"),
+			glGetUniformLocation(program, "model"),
 			1, GL_FALSE, glm::value_ptr(transform)
 		);
 	}
@@ -638,7 +658,7 @@ void Q3Model::Render(float time, const glm::mat4& projection, const glm::mat4& v
 
 		transform = transform * m_pUpper->Transform("tag_head");
 		glUniformMatrix4fv(
-			glGetUniformLocation(m_Shader, "model"),
+			glGetUniformLocation(program, "model"),
 			1, GL_FALSE, glm::value_ptr(transform)
 		);
 	}

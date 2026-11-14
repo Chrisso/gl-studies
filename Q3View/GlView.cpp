@@ -129,6 +129,8 @@ int CGlView::OnCreate(CREATESTRUCT *lpcs)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	m_pShadowMap = std::make_unique<CShadowMap>();
+
 	m_pGroundShader = std::make_unique<CShaderProgram>();
 	if (!m_pGroundShader->CreateSimple(
 		_Module.GetResourceInstance(), _T("GLSL_SHADER"),
@@ -176,6 +178,9 @@ void CGlView::OnDestroy()
 		m_pGroundShader.reset();
 	}
 
+	if (m_pShadowMap)
+		m_pShadowMap.reset();
+
 	if (m_pModel)
 	{
 		delete m_pModel;
@@ -201,6 +206,8 @@ void CGlView::OnSize(UINT nType, CSize size)
 	if (size.cy == 0) size.cy = 1; // avoid division by zero
 
 	glViewport(0, 0, size.cx, size.cy);
+	m_vecViewport.x = size.cx;
+	m_vecViewport.y = size.cy;
 
 	m_matProjection = glm::perspective(
 		glm::radians(60.0f),
@@ -255,6 +262,29 @@ void CGlView::Render(float time)
 
 	if (m_pModel)
 	{
+		m_matModel = glm::rotate(
+			m_matModel,
+			glm::radians(-time / 50.0f),
+			glm::vec3(0.0f, 1.0f, 0.0f)
+		);
+		m_pModel->Advance(time);
+
+		m_pShadowMap->Bind();
+		glm::mat4 lightProjection = glm::ortho(
+			-50.0f, 50.0f,
+			-50.0f, 50.0f,
+			1.0f, 200.0f);
+		glm::mat4 lightView = glm::lookAt(
+			glm::vec3(-50.0f, 100.0f, 75.0f), // keep in sync with vertex shader
+			glm::vec3(0.0f, 0.0f, 0.0f),
+			glm::vec3(0.0f, 1.0f, 0.0f));
+		m_pModel->Render(time, lightProjection, lightView, m_matModel, true);
+		m_pShadowMap->Unbind();
+
+		glm::mat4 lightSpace = lightProjection * lightView;
+		glViewport(0, 0, m_vecViewport.x, m_vecViewport.y);
+
+		glBindTexture(GL_TEXTURE_2D, m_pShadowMap->GetTexture());
 		glUseProgram(*m_pGroundShader);
 		glUniformMatrix4fv(
 			glGetUniformLocation(*m_pGroundShader, "projection"),
@@ -264,6 +294,10 @@ void CGlView::Render(float time)
 			glGetUniformLocation(*m_pGroundShader, "view"),
 			1, GL_FALSE, glm::value_ptr(m_matView)
 		);
+		glUniformMatrix4fv(
+			glGetUniformLocation(*m_pGroundShader, "lightSpace"),
+			1, GL_FALSE, glm::value_ptr(lightSpace)
+		);
 		glUniform1f(
 			glGetUniformLocation(*m_pGroundShader, "groundOffset"),
 			m_GroundOffset
@@ -272,12 +306,7 @@ void CGlView::Render(float time)
 		glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 		glBindVertexArray(0);
 		glUseProgram(0);
-
-		m_matModel = glm::rotate(
-			m_matModel,
-			glm::radians(-time / 50.0f),
-			glm::vec3(0.0f, 1.0f, 0.0f)
-		);
+		glBindTexture(GL_TEXTURE_2D, 0);
 
 		m_pModel->Render(time, m_matProjection, m_matView, m_matModel);
 	}
