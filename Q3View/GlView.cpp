@@ -278,7 +278,7 @@ void CGlView::Render(float time)
 			glm::vec3(-50.0f, 100.0f, 75.0f), // keep in sync with vertex shader
 			glm::vec3(0.0f, 0.0f, 0.0f),
 			glm::vec3(0.0f, 1.0f, 0.0f));
-		m_pModel->Render(time, lightProjection, lightView, m_matModel, true);
+		m_pModel->Render(time, lightProjection, lightView, m_matModel, glm::mat4());
 		m_pShadowMap->Unbind();
 
 		glm::mat4 lightSpace = lightProjection * lightView;
@@ -308,7 +308,7 @@ void CGlView::Render(float time)
 		glUseProgram(0);
 		glBindTexture(GL_TEXTURE_2D, 0);
 
-		m_pModel->Render(time, m_matProjection, m_matView, m_matModel);
+		m_pModel->Render(time, m_matProjection, m_matView, m_matModel, lightSpace, m_pShadowMap->GetTexture());
 	}
 
 	::SwapBuffers(m_hDC);

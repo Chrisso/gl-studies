@@ -404,6 +404,11 @@ Q3Model::Q3Model(LPCTSTR szFile) : m_Animations(Q3_NUM_ANIMATIONS)
 		ATLTRACE(_T("Could not load shaders!\n"));
 	}
 
+	glUseProgram(m_Shader);
+	glUniform1i(glGetUniformLocation(m_Shader, "depthMap"), 1); // 2nd texture unit
+	glUseProgram(0);
+	// in OpenGL 4.2+ GLSL we could use "layout(binding = 1) uniform sampler2D depthMap;"
+
 	if (!m_DepthShader.CreateSimple(
 		_Module.GetResourceInstance(), _T("GLSL_SHADER"),
 		IDR_GLSL_DEPTH_VERT_SHADER,
@@ -607,16 +612,28 @@ void Q3Model::Advance(float time)
 
 void Q3Model::Render(float time,
 	const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model,
-	bool shadow)
+	const glm::mat4& lightSpace, GLuint depthMap)
 {
-	const GLuint program = shadow ? m_DepthShader : m_Shader;
+	const GLuint program = depthMap == 0 ? m_DepthShader : m_Shader;
 	glUseProgram(program);
 
 	if (m_bWireframe)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); // wireframe
 
-	if (!shadow)
-		glUniform1i(glGetUniformLocation(program, "wireframe"), m_bWireframe ? 1 : 0);
+	if (depthMap != 0)
+	{
+		glUniform1i(
+			glGetUniformLocation(program, "wireframe"),
+			m_bWireframe ? 1 : 0
+		);
+		glUniformMatrix4fv(
+			glGetUniformLocation(program, "lightSpace"),
+			1, GL_FALSE, glm::value_ptr(lightSpace)
+		);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, depthMap);
+		glActiveTexture(GL_TEXTURE0);
+	}
 
 	glm::mat4 transform = glm::rotate(
 		model,
@@ -671,6 +688,13 @@ void Q3Model::Render(float time,
 
 	if (m_bWireframe)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+	if (depthMap != 0)
+	{
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, 0);
+		glActiveTexture(GL_TEXTURE0);
+	}
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 	glUseProgram(0);

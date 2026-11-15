@@ -4,6 +4,7 @@
 uniform mat4 projection;
 uniform mat4 view;
 uniform mat4 model;
+uniform mat4 lightSpace;
 
 uniform vec3 light = vec3(-50.0, 100.0, 75.0);
 uniform vec3 eye = vec3(0.0, 0.0, 75.0);
@@ -17,6 +18,7 @@ out vec3 vs_L;
 out vec3 vs_V;
 
 out vec2 vs_TexCoord;
+out vec4 vs_LightSpacePos;
 
 void main()
 {
@@ -27,5 +29,6 @@ void main()
 	vs_V = eye - P.xyz; // view vector in world space
 
 	vs_TexCoord = texcoord;
+	vs_LightSpacePos = lightSpace * P;
 	gl_Position = projection * view * P;
 }

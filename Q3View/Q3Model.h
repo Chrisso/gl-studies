@@ -111,7 +111,7 @@ public:
 	virtual ~Q3Model();
 	virtual void Render(float time,
 		const glm::mat4& projection, const glm::mat4& view, const glm::mat4& model,
-		bool shadow = false);
+		const glm::mat4& lightSpace, GLuint depthMap = 0);
 
 	void Advance(float time);
 	void SetAnimation(int id);
