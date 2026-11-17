@@ -247,10 +247,10 @@ void CGlView::SetAnimation(int id)
 		m_pModel->SetAnimation(id);
 }
 
-void CGlView::ToggleWireframe()
+void CGlView::SetRenderMode(RenderMode val)
 {
 	if (m_pModel)
-		m_pModel->SetWireframe(!m_pModel->GetWireframe());
+		m_pModel->SetRenderMode(val);
 }
 
 void CGlView::Render(float time)

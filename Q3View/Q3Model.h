@@ -86,10 +86,17 @@ public:
 	void Advance(float time);
 };
 
+enum class RenderMode
+{
+	Wireframe = 0,
+	Textured = 1,
+	Shaded = 2
+};
+
 class Q3Model : public CSceneGraphNode
 {
 private:
-	bool m_bWireframe = false;
+	RenderMode m_nRenderMode = RenderMode::Shaded;
 	CShaderProgram m_Shader;
 	CShaderProgram m_DepthShader;
 
@@ -115,8 +122,8 @@ public:
 
 	void Advance(float time);
 	void SetAnimation(int id);
-	void SetWireframe(bool val) { m_bWireframe = val; }
-	bool GetWireframe() const { return m_bWireframe; }
+	void SetRenderMode(RenderMode val) { m_nRenderMode = val; }
+	RenderMode GetRenderMode() const { return m_nRenderMode; }
 	glm::vec3 GetBoundingBoxMin() const;
 };
 

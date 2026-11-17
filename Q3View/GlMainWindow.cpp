@@ -71,6 +71,11 @@ int CGlMainWindow::OnCreate(CREATESTRUCT *lpcs)
 		(LPCTSTR)CA2CT(reinterpret_cast<const char*>(glGetString(GL_RENDERER)))
 	);
 
+	m_CmdBar.GetMenu().CheckMenuRadioItem(
+		ID_VIEW_WIREFRAME, ID_VIEW_SHADED,
+		ID_VIEW_SHADED, MF_BYCOMMAND
+	);
+
 	UpdateLayout();
 	SetMsgHandled(FALSE);
 
@@ -119,6 +124,9 @@ void CGlMainWindow::OnFileOpen(UINT uNotifyCode, int nID, HWND hWnd)
 		CString szTitle;
 		szTitle.Format(_T("%s - %s"), (LPCTSTR)szName, dlg.m_szFileTitle);
 
+		m_CmdBar.GetMenu().CheckMenuRadioItem(
+			ID_VIEW_WIREFRAME, ID_VIEW_SHADED, ID_VIEW_SHADED, MF_BYCOMMAND
+		);
 		SetWindowText(szTitle);
 	}
 }
@@ -134,10 +142,12 @@ void CGlMainWindow::OnSetAnimation(UINT uNotifyCode, int nID, HWND hWnd)
 	m_View.SetAnimation(nID - ID_BOTH_DEATH1);
 }
 
-void CGlMainWindow::OnToggleWireframe(UINT uNotifyCode, int nID, HWND hWnd)
+void CGlMainWindow::OnViewRenderMode(UINT uNotifyCode, int nID, HWND hWnd)
 {
-	ATLTRACE(_T("Toggling wireframe %d...\n"));
-	m_View.ToggleWireframe();
+	m_View.SetRenderMode(static_cast<RenderMode>(nID - ID_VIEW_WIREFRAME));
+	m_CmdBar.GetMenu().CheckMenuRadioItem(
+		ID_VIEW_WIREFRAME, ID_VIEW_SHADED, nID, MF_BYCOMMAND
+	);
 }
 
 void CGlMainWindow::OnHelpInfo(UINT uNotifyCode, int nID, HWND hWnd)

@@ -617,14 +617,14 @@ void Q3Model::Render(float time,
 	const GLuint program = depthMap == 0 ? m_DepthShader : m_Shader;
 	glUseProgram(program);
 
-	if (m_bWireframe)
+	if (m_nRenderMode == RenderMode::Wireframe)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); // wireframe
 
 	if (depthMap != 0)
 	{
 		glUniform1i(
-			glGetUniformLocation(program, "wireframe"),
-			m_bWireframe ? 1 : 0
+			glGetUniformLocation(program, "renderMode"),
+			static_cast<GLint>(m_nRenderMode)
 		);
 		glUniformMatrix4fv(
 			glGetUniformLocation(program, "lightSpace"),
@@ -686,7 +686,7 @@ void Q3Model::Render(float time,
 		m_pHead->Render(time);
 	}
 
-	if (m_bWireframe)
+	if (m_nRenderMode == RenderMode::Wireframe)
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
 	if (depthMap != 0)

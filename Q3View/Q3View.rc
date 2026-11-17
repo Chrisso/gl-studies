@@ -90,7 +90,9 @@ BEGIN
     END
     POPUP "&View"
     BEGIN
-        MENUITEM "Toggle &Wireframe",           ID_VIEW_TOGGLEWIREFRAME
+        MENUITEM "&Wireframe",                  ID_VIEW_WIREFRAME
+        MENUITEM "&Textured",                   ID_VIEW_TEXTURED
+        MENUITEM "&Shaded",                     ID_VIEW_SHADED
     END
     POPUP "&Help"
     BEGIN
@@ -141,13 +143,13 @@ IDR_GLSL_FRAGMENT_SHADER GLSL_SHADER             "Resources\\fragments.glsl"
 
 IDR_GLSL_VERTEX_SHADER  GLSL_SHADER             "Resources\\vertices.glsl"
 
-IDR_GLSL_GROUND_VERT_SHADER GLSL_SHADER         "Resources\\ground.vert.glsl"
+IDR_GLSL_GROUND_VERT_SHADER GLSL_SHADER             "Resources\\ground.vert.glsl"
 
-IDR_GLSL_GROUND_FRAG_SHADER GLSL_SHADER         "Resources\\ground.frag.glsl"
+IDR_GLSL_GROUND_FRAG_SHADER GLSL_SHADER             "Resources\\ground.frag.glsl"
 
-IDR_GLSL_DEPTH_VERT_SHADER GLSL_SHADER          "Resources\\depth.vert.glsl"
+IDR_GLSL_DEPTH_VERT_SHADER GLSL_SHADER             "Resources\\depth.vert.glsl"
 
-IDR_GLSL_DEPTH_FRAG_SHADER GLSL_SHADER          "Resources\\depth.frag.glsl"
+IDR_GLSL_DEPTH_FRAG_SHADER GLSL_SHADER             "Resources\\depth.frag.glsl"
 
 
 /////////////////////////////////////////////////////////////////////////////

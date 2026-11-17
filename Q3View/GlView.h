@@ -26,7 +26,7 @@ public:
 	void Render(float time);
 	void Load(LPCTSTR szFile);
 	void SetAnimation(int id);
-	void ToggleWireframe();
+	void SetRenderMode(RenderMode val);
 
 	int OnCreate(CREATESTRUCT *lpcs);
 	void OnDestroy();
