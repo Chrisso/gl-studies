@@ -125,7 +125,11 @@
     <Image Include="Resources\small.ico" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Resources\depth.frag.glsl" />
+    <None Include="Resources\depth.vert.glsl" />
     <None Include="Resources\fragments.glsl" />
+    <None Include="Resources\ground.frag.glsl" />
+    <None Include="Resources\ground.vert.glsl" />
     <None Include="Resources\vertices.glsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

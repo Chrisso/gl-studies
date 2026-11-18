@@ -26,3 +26,21 @@ public:
 
 	static bool Store(LPCTSTR szFileName, GLubyte *data, GLsizei width, GLsizei height);
 };
+
+class CShadowMap
+{
+private:
+	GLuint m_nWidth;
+	GLuint m_nHeight;
+	GLuint m_FrameBuffer = 0;
+	GLuint m_DepthMap = 0;
+
+public:
+	CShadowMap(GLuint width = 1024, GLuint height = 1024);
+	~CShadowMap();
+
+	void Bind() const;
+	void Unbind() const;
+	GLuint GetFrameBuffer() const { return m_FrameBuffer; }
+	GLuint GetTexture() const { return m_DepthMap; }
+};

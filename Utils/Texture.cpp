@@ -12,7 +12,7 @@
 #include <stb_image_resize2.h>
 
 /////////////////////////////////////////////////////////////////
-// Construction/ Destruction
+// CTexture Construction/ Destruction
 /////////////////////////////////////////////////////////////////
 
 CTexture::CTexture()
@@ -30,7 +30,7 @@ CTexture::~CTexture()
 }
 
 /////////////////////////////////////////////////////////////////
-// Method Implementation
+// CTexture Method Implementation
 /////////////////////////////////////////////////////////////////
 
 bool CTexture::LoadInternal(GLubyte *pData, bool bHiqual)
@@ -192,7 +192,7 @@ bool CTexture::LoadKTX(LPCTSTR szFileName, bool bHiqual)
 		ATLTRACE(_T("KTX file not opened: %s\n"), szFileName);
 		return false;
 	}
-	
+
 	DWORD dwBytesRead;
 
 	uint8_t magic_ref[12] = {
@@ -324,4 +324,68 @@ bool CTexture::Store(LPCTSTR szFileName, GLubyte *data, GLsizei width, GLsizei h
 	::CloseHandle(hFile);
 
 	return true;
+}
+
+/////////////////////////////////////////////////////////////////
+// CShadowMap Construction/ Destruction
+/////////////////////////////////////////////////////////////////
+
+CShadowMap::CShadowMap(GLuint width, GLuint height) : m_nWidth(width), m_nHeight(height)
+{
+	ATLTRACE(_T("Initializing shadow map of size %d x %d...\n"), m_nWidth, m_nHeight);
+
+	glGenFramebuffers(1, &m_FrameBuffer);
+	glGenTextures(1, &m_DepthMap);
+
+	ATLASSERT(m_FrameBuffer != 0);
+	ATLASSERT(m_DepthMap != 0);
+
+	glBindTexture(GL_TEXTURE_2D, m_DepthMap);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, m_nWidth, m_nHeight, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, m_FrameBuffer);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, m_DepthMap, 0);
+	glDrawBuffer(GL_NONE);
+	glReadBuffer(GL_NONE);
+
+	GLenum nStatus = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+	ATLENSURE(nStatus == GL_FRAMEBUFFER_COMPLETE);
+
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+CShadowMap::~CShadowMap()
+{
+	if (m_DepthMap != 0)
+	{
+		glDeleteTextures(1, &m_DepthMap);
+		m_DepthMap = 0;
+	}
+
+	if (m_FrameBuffer != 0)
+	{
+		glDeleteFramebuffers(1, &m_FrameBuffer);
+		m_FrameBuffer = 0;
+	}
+}
+
+/////////////////////////////////////////////////////////////////
+// CShadowMap Method Implementation
+/////////////////////////////////////////////////////////////////
+
+void CShadowMap::Bind() const
+{
+	glViewport(0, 0, m_nWidth, m_nHeight);
+	glBindFramebuffer(GL_FRAMEBUFFER, m_FrameBuffer);
+	glClear(GL_DEPTH_BUFFER_BIT);
+}
+
+void CShadowMap::Unbind() const
+{
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }

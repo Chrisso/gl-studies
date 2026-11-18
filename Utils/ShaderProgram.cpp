@@ -148,13 +148,15 @@ bool CShaderProgram::Link()
 		if (nStatus > 1)
 		{
 			std::vector<GLchar> info((size_t)nStatus + 1);
-			glGetShaderInfoLog(m_nShaderProgram, (GLsizei)info.size(), NULL, info.data());
+			glGetProgramInfoLog(m_nShaderProgram, (GLsizei)info.size(), NULL, info.data());
 			m_strInfoLog = CString(info.data()).Trim();
 			ATLTRACE(_T("\n%s\n"), (LPCTSTR)m_strInfoLog);
 		}
+
+		return false;
 	}
 
-	return nStatus == GL_TRUE;
+	return true;
 }
 
 void CShaderProgram::Destroy()
@@ -228,7 +230,7 @@ bool CShaderProgram::Load(LPCTSTR szFile, bool bDeleteOnError)
 				GLint nStatus = GL_FALSE;
 				m_nShaderProgram = glCreateProgram();
 
-				glProgramBinary(m_nShaderProgram, nFormat, pData.data(), (GLsizei)pData.size());			
+				glProgramBinary(m_nShaderProgram, nFormat, pData.data(), (GLsizei)pData.size());
 				glGetProgramiv(m_nShaderProgram, GL_LINK_STATUS, &nStatus);
 				if (nStatus == GL_FALSE)
 				{

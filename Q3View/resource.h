@@ -9,6 +9,10 @@
 #define IDS_ERR_OPENGL                  131
 #define IDR_GLSL_FRAGMENT_SHADER        132
 #define IDR_GLSL_VERTEX_SHADER          133
+#define IDR_GLSL_GROUND_FRAG_SHADER     134
+#define IDR_GLSL_GROUND_VERT_SHADER     135
+#define IDR_GLSL_DEPTH_FRAG_SHADER      136
+#define IDR_GLSL_DEPTH_VERT_SHADER      137
 #define ID_BOTH_DEATH1                  32771
 #define ID_BOTH_DEAD1                   32772
 #define ID_BOTH_DEATH2                  32773
@@ -34,15 +38,17 @@
 #define ID_LEGS_IDLE                    32793
 #define ID_LEGS_IDLECR                  32794
 #define ID_LEGS_TURN                    32795
-#define ID_VIEW_TOGGLEWIREFRAME         32796
+#define ID_VIEW_WIREFRAME               32796
+#define ID_VIEW_TEXTURED                32797
+#define ID_VIEW_SHADED                  32798
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                     1
-#define _APS_NEXT_RESOURCE_VALUE        134
-#define _APS_NEXT_COMMAND_VALUE         32797
+#define _APS_NEXT_RESOURCE_VALUE        138
+#define _APS_NEXT_COMMAND_VALUE         32799
 #define _APS_NEXT_CONTROL_VALUE         1000
 #define _APS_NEXT_SYMED_VALUE           102
 #endif
