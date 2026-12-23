@@ -3,7 +3,7 @@
 #include <functional>
 #include <forward_list>
 
-typedef std::function<void(size_t)> fps_notification_t;
+using fps_notification_t = std::function<void(size_t)>;
 
 class CFrameCounter
 {
